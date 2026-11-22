@@ -58,3 +58,46 @@ actions:
     then:
       - action: rest_command.trigger_reterminal_renderer
 mode: single
+
+alias: Set reTerminal Refresh Interval by Time of Day
+description: >-
+  Sets reterminal_update_interval for each active time-of-day period
+triggers:
+  - trigger: state
+    entity_id: input_select.e1003_time_of_day
+  - trigger: homeassistant
+    event: start
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: state
+            entity_id: input_select.e1003_time_of_day
+            state: morning
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.reterminal_update_interval
+            data:
+              value: 15
+      - conditions:
+          - condition: state
+            entity_id: input_select.e1003_time_of_day
+            state: day
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.reterminal_update_interval
+            data:
+              value: 30
+      - conditions:
+          - condition: state
+            entity_id: input_select.e1003_time_of_day
+            state: evenings
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.reterminal_update_interval
+            data:
+              value: 15
+mode: single
