@@ -335,4 +335,3 @@ views:
                       <td style="border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;"><strong>{{ low_batt }}</strong></td>
                     </tr>
                   </table>
-
