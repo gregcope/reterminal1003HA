@@ -214,8 +214,8 @@ views:
                   {% set s_kwh = (s_val / 1000.0) if s_unit == 'Wh' else s_val %}
                   {% set y_cost = states('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_cost') %}
                   {% set y_unit = state_attr('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_cost', 'unit_of_measurement') or '' %}
-                  {% set ys_val = state_attr('sensor.solar_shellypmminig3_1_solar_daily_energy', 'last_period') | float(0) %}
-                  {% set ys_unit = state_attr('sensor.solar_shellypmminig3_1_solar_daily_energy', 'unit_of_measurement') or 'kWh' %}
+                  {% set ys_val = state_attr('sensor.daily_energy_produced', 'last_period') | float(0) | abs %}
+                  {% set ys_unit = state_attr('sensor.daily_energy_produced', 'unit_of_measurement') or 'kWh' %}
                   {% set ys_kwh = (ys_val / 1000.0) if ys_unit == 'Wh' else ys_val %}
                   {% set ns = namespace(low=[]) %}
                   {% for s in states.sensor if (s.attributes.device_class | default('') == 'battery' or '_battery' in s.entity_id) and (s.attributes.unit_of_measurement | default('')) == '%' and 'ef_60037' not in s.entity_id and s.state not in ['unknown', 'unavailable'] and (s.state | float(100)) < 15 %}
