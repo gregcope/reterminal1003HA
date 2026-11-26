@@ -289,4 +289,16 @@ views:
                       <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;">Low Batteries</td>
                       <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;"><strong>{{ low_batt }}</strong></td>
                     </tr>
+                    <tr>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;">&lt;spare&gt;</td>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;">&lt;spare&gt;</td>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                    </tr>
+                    <tr>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;">&lt;spare&gt;</td>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;">&lt;spare&gt;</td>
+                      <td style="width:25%; max-width:116px; border:1px solid #000; padding:2px 5px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                    </tr>
                   </table>
