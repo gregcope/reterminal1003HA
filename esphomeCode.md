@@ -14,6 +14,9 @@ substitutions:
   ha_activehours_end: input_datetime.eink_reterminal_enable_activehours_end
   ha_update_interval: input_number.reterminal_update_interval
 
+  # Local low-battery warning threshold (%)
+  low_battery_cutoff: "5.0"
+
   # Safety values used if Home Assistant or the clock is unavailable
   deep_sleep_fallback_duration: "1h"
   deep_sleep_run_duration: "3min"
@@ -156,55 +159,70 @@ wifi:
       - if:
           condition:
             lambda: |-
-              return id(green_button_wakeup);
+              return id(battery_level).has_state() &&
+                     id(battery_level).state < ${low_battery_cutoff};
           then:
             - logger.log:
-                level: INFO
-                format: "Green button wake; forcing dashboard render"
-            - if:
-                condition:
-                  lambda: |-
-                    return !id(refresh_in_progress);
-                then:
-                  - script.execute: force_dashboard_refresh
-                else:
-                  - logger.log:
-                      level: DEBUG
-                      format: "Refresh already active; ignoring duplicate wake request"
+                level: WARN
+                format: "Battery below cutoff; skipping dashboard update and sleeping"
             - lambda: |-
                 id(green_button_wakeup) = false;
                 id(suppress_green_button_press) = false;
+                id(update_cycle_complete) = true;
+            - script.execute: sleep_if_enabled
           else:
             - if:
                 condition:
                   lambda: |-
-                    if (!id(ha_enable_activehours).has_state() ||
-                        !id(ha_enable_activehours).state) {
-                      return true;
-                    }
-
-                    auto now = id(rtc_time).now();
-                    if (!now.is_valid()) now = id(ha_time).now();
-                    if (!now.is_valid()) return true;
-
-                    const int current = now.hour * 60 + now.minute;
-                    const int start = id(activehours_start_minutes);
-                    const int end = id(activehours_end_minutes);
-                    if (start == end) return true;
-                    if (start < end) return current >= start && current < end;
-                    return current >= start || current < end;
+                    return id(green_button_wakeup);
                 then:
                   - logger.log:
                       level: INFO
-                      format: "Wi-Fi connected; checking dashboard image"
-                  - component.update: ha_dashboard_image
-                else:
-                  - logger.log:
-                      level: INFO
-                      format: "Outside active hours; skipping dashboard update"
+                      format: "Green button wake; forcing dashboard render"
+                  - if:
+                      condition:
+                        lambda: |-
+                          return !id(refresh_in_progress);
+                      then:
+                        - script.execute: force_dashboard_refresh
+                      else:
+                        - logger.log:
+                            level: DEBUG
+                            format: "Refresh already active; ignoring duplicate wake request"
                   - lambda: |-
-                      id(update_cycle_complete) = true;
-                  - script.execute: sleep_if_enabled
+                      id(green_button_wakeup) = false;
+                      id(suppress_green_button_press) = false;
+                else:
+                  - if:
+                      condition:
+                        lambda: |-
+                          if (!id(ha_enable_activehours).has_state() ||
+                              !id(ha_enable_activehours).state) {
+                            return true;
+                          }
+
+                          auto now = id(rtc_time).now();
+                          if (!now.is_valid()) now = id(ha_time).now();
+                          if (!now.is_valid()) return true;
+
+                          const int current = now.hour * 60 + now.minute;
+                          const int start = id(activehours_start_minutes);
+                          const int end = id(activehours_end_minutes);
+                          if (start == end) return true;
+                          if (start < end) return current >= start && current < end;
+                          return current >= start || current < end;
+                      then:
+                        - logger.log:
+                            level: INFO
+                            format: "Wi-Fi connected; checking dashboard image"
+                        - component.update: ha_dashboard_image
+                      else:
+                        - logger.log:
+                            level: INFO
+                            format: "Outside active hours; skipping dashboard update"
+                        - lambda: |-
+                            id(update_cycle_complete) = true;
+                        - script.execute: sleep_if_enabled
 
 captive_portal:
 
@@ -291,6 +309,12 @@ globals:
   - id: renderer_trigger_sent
     type: bool
     restore_value: false
+    initial_value: "false"
+
+  # Tracks whether the low-battery warning has been painted in this discharge cycle
+  - id: low_battery_alert_shown
+    type: bool
+    restore_value: true
     initial_value: "false"
 
   # Active-hours window in minutes past midnight
@@ -550,7 +574,7 @@ binary_sensor:
         - logger.log: "KEY2 (GPIO5) pressed"
 
 script:
-  # Enables voltage divider briefly to read battery ADC
+  # Enables voltage divider briefly to read battery ADC and paints warning before Wi-Fi if low
   - id: sample_battery
     mode: restart
     then:
@@ -559,6 +583,37 @@ script:
       - component.update: battery_voltage
       - component.update: battery_level
       - output.turn_off: bsp_battery_enable
+      - if:
+          condition:
+            lambda: |-
+              return id(battery_level).has_state() &&
+                     id(battery_level).state < ${low_battery_cutoff};
+          then:
+            - if:
+                condition:
+                  lambda: |-
+                    return !id(low_battery_alert_shown);
+                then:
+                  - logger.log:
+                      level: WARN
+                      format: "Low battery detected; rendering local recharge warning"
+                  - lambda: |-
+                      id(low_battery_alert_shown) = true;
+                  - it8951.update:
+                      id: epaper_display
+                      mode: GC16
+                  - delay: 5s
+          else:
+            - if:
+                condition:
+                  lambda: |-
+                    return id(low_battery_alert_shown);
+                then:
+                  - logger.log:
+                      level: INFO
+                      format: "Battery recovered above cutoff; clearing recharge warning"
+                  - lambda: |-
+                      id(low_battery_alert_shown) = false;
 
   # Sends non-blocking TCP trigger to port 5000, waits 40s, then downloads PNG
   - id: force_dashboard_refresh
@@ -653,6 +708,13 @@ script:
             - deep_sleep.enter:
                 id: deep_sleep_control
                 sleep_duration: !lambda |-
+                  if (id(battery_level).has_state() &&
+                      id(battery_level).state < ${low_battery_cutoff}) {
+                    ESP_LOGW("sleep_schedule", "Low battery (%.1f%%); sleeping 6 hours",
+                             id(battery_level).state);
+                    return 21600000UL;
+                  }
+
                   auto now = id(rtc_time).now();
                   if (!now.is_valid()) now = id(ha_time).now();
                   if (!now.is_valid()) {
@@ -805,7 +867,27 @@ display:
       mirror_y: false
     lambda: |-
       it.fill(Color::WHITE);
-      if (id(ha_dashboard_image).is_ready()) {
+      if (id(battery_level).has_state() &&
+          id(battery_level).state < ${low_battery_cutoff}) {
+        it.printf(
+          it.get_width() / 2,
+          (it.get_height() / 2) - 40,
+          id(font_large),
+          Color::BLACK,
+          TextAlign::CENTER,
+          "RECHARGE ME NOW!"
+        );
+        it.printf(
+          it.get_width() / 2,
+          (it.get_height() / 2) + 30,
+          id(font_medium),
+          Color::BLACK,
+          TextAlign::CENTER,
+          "Battery: %.0f%% (%.2f V)",
+          id(battery_level).state,
+          id(battery_voltage).state
+        );
+      } else if (id(ha_dashboard_image).is_ready()) {
         it.image(0, 0, id(ha_dashboard_image));
       } else {
         it.printf(
@@ -825,8 +907,10 @@ interval:
       - if:
           condition:
             lambda: |-
-              return !id(ha_enable_deepsleep).has_state() ||
-                     !id(ha_enable_deepsleep).state;
+              return (!id(ha_enable_deepsleep).has_state() ||
+                      !id(ha_enable_deepsleep).state) &&
+                     !(id(battery_level).has_state() &&
+                       id(battery_level).state < ${low_battery_cutoff});
           then:
             - logger.log:
                 level: DEBUG
