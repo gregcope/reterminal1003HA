@@ -23,8 +23,23 @@ views:
                   {% set mins = states('input_number.reterminal_update_interval') | int(60) %}
                   {% set tod = states('input_select.e1003_time_of_day') %}
                   {% set mode = {'morning': 'Morning', 'day': 'Day', 'evenings': 'Evening', 'night': 'Night'}.get(tod, tod | title) %}
-                  <div style="font-size:34px; font-weight:700; line-height:1.05; margin:0;">{{ t.strftime('%H:%M') }}</div>
-                  <div style="font-size:18px; font-weight:600; line-height:1.15; margin:0;">{{ t.strftime('%A, %d %B %Y') }} ({{ mins }} mins, {{ mode }} Mode)</div>
+                  {% set now_m = t.hour * 60 + t.minute %}
+                  {% set next_m = (((now_m // mins) + 1) * mins) % 1440 %}
+                  {% if is_state('input_boolean.eink_reterminal_enable_activehours', 'on') %}
+                    {% set s_parts = states('input_datetime.eink_reterminal_enable_activehours_start').split(':') %}
+                    {% set e_parts = states('input_datetime.eink_reterminal_enable_activehours_end').split(':') %}
+                    {% set start_m = (s_parts[0] | int(7)) * 60 + (s_parts[1] | int(0)) if s_parts | length >= 2 else 420 %}
+                    {% set end_m = (e_parts[0] | int(23)) * 60 + (e_parts[1] | int(0)) if e_parts | length >= 2 else 1380 %}
+                    {% if start_m != end_m %}
+                      {% set allowed = (next_m >= start_m and next_m < end_m) if start_m < end_m else (next_m >= start_m or next_m < end_m) %}
+                      {% if not allowed %}
+                        {% set next_m = start_m %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                  {% set next_str = '%02d:%02d' | format(next_m // 60, next_m % 60) %}
+                  # {{ t.strftime('%H:%M') }} {{ t.strftime('%A, %d %B %Y') }}
+                  <font size="3">{{ mins }} mins, {{ mode }} mode, next update {{ next_str }}</font>
               - type: glance
                 show_state: true
                 columns: 5

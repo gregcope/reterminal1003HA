@@ -1,0 +1,49 @@
+alias: 'Alert: reTerminal E1003 - Battery < 6% OR Offline Alert'
+description: >-
+  Persistent mobile and Home Assistant Notification Centre alert when
+  reTerminal E1003 battery drops below 6% OR stays unavailable/unknown for 2 hours
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.living_room_reterminal_e1003_battery_level
+    below: 6
+  - trigger: state
+    entity_id: sensor.living_room_reterminal_e1003_battery_level
+    to:
+      - unavailable
+      - unknown
+    for:
+      hours: 2
+conditions:
+  - condition: template
+    value_template: >
+      {% set state_val = states('sensor.living_room_reterminal_e1003_battery_level') %}
+      {% set is_offline = trigger is defined and trigger.to_state is defined and trigger.to_state.state in ['unavailable', 'unknown'] %}
+      {% set is_low = state_val not in ['unknown', 'unavailable'] and (state_val | float(100)) < 6 %}
+      {{ is_offline or is_low }}
+actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: reterminal_e1003_alert
+      title: ⚠️ reTerminal E1003 Alert
+      message: >
+        {% set state_val = states('sensor.living_room_reterminal_e1003_battery_level') %}
+        {% set batt_pct = (state_val | float(0)) | round(1) %}
+        {% if trigger is defined and trigger.to_state is defined and trigger.to_state.state in ['unavailable', 'unknown'] %}
+          reTerminal battery state has been {{ trigger.to_state.state }} for two hours ({{ now().strftime('%H:%M') }}).
+        {% else %}
+          reTerminal battery is at {{ batt_pct }}% (below 6%) ({{ now().strftime('%H:%M') }}).
+        {% endif %}
+  - action: notify.send_message
+    data:
+      title: ⚠️ reTerminal E1003 Alert
+      message: >
+        {% set state_val = states('sensor.living_room_reterminal_e1003_battery_level') %}
+        {% set batt_pct = (state_val | float(0)) | round(1) %}
+        {% if trigger is defined and trigger.to_state is defined and trigger.to_state.state in ['unavailable', 'unknown'] %}
+          reTerminal battery state has been {{ trigger.to_state.state }} for two hours.
+        {% else %}
+          reTerminal battery is at {{ batt_pct }}% (below 6%).
+        {% endif %}
+    target:
+      entity_id: notify.gregs_phone
+mode: queued
