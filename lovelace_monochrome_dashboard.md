@@ -263,8 +263,8 @@ views:
                     <tr>
                       <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Current Rate</td>
                       <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.1f' | format(states('sensor.octopus_energy_electricity_19l3396601_2000016825050_current_rate') | float(0) * 100) }}p</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">MVHR Supply, Extract</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.0f' | format(states('sensor.loft_mvhr_monitor_supply_temperature') | float(0)) }}°C, {{ '%.0f' | format(states('sensor.loft_mvhr_monitor_extract_temperature') | float(0)) }}°C</strong></td>
+                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Solar Yday</td>
+                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(ys_kwh) }} kWh</strong></td>
                     </tr>
                     <tr>
                       <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Grid Yday</td>
@@ -273,8 +273,8 @@ views:
                       <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.i_9psl_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.i_9psl_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.i_9psl_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.i_9psl_temperature') | float(0)) }}°C</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Solar Yday</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(ys_kwh) }} kWh</strong></td>
+                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">MVHR Supply, Extract</td>
+                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.0f' | format(states('sensor.loft_mvhr_monitor_supply_temperature') | float(0)) }}°C, {{ '%.0f' | format(states('sensor.loft_mvhr_monitor_extract_temperature') | float(0)) }}°C</strong></td>
                       <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Kitchen CO₂, RH, PM, T</td>
                       <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.awair_element_59410_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.awair_element_59410_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.awair_element_59410_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.awair_element_59410_temperature') | float(0)) }}°C</strong></td>
                     </tr>
