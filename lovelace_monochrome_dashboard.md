@@ -235,83 +235,83 @@ views:
                     {% set ns.low = ns.low + [(s.name | replace(' Battery Level', '') | replace(' Battery', '')) ~ ' (' ~ (s.state | int) ~ '%)'] %}
                   {% endfor %}
                   {% set low_batt = ns.low | join(', ') if ns.low | length > 0 else 'None' %}
-                  <table width="100%" style="width:100%; table-layout:fixed; border-collapse:collapse; box-sizing:border-box; font-size:11px; line-height:1.0;">
+                  <table width="100%">
                     <colgroup>
-                      <col width="23%" style="width:23%;">
-                      <col width="21%" style="width:21%;">
-                      <col width="27%" style="width:27%;">
-                      <col width="29%" style="width:29%;">
+                      <col width="25%">
+                      <col width="25%">
+                      <col width="25%">
+                      <col width="25%">
                     </colgroup>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Grid Used</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.garage_grid_grid_daily_energy') | float(0)) }} kWh</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Battery</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.garage_ogp_energy_store_charge') }}%</strong></td>
+                      <td width="25%">Grid Used</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.garage_grid_grid_daily_energy') | float(0)) }} kWh</strong></td>
+                      <td width="25%">Battery</td>
+                      <td width="25%"><strong>{{ states('sensor.garage_ogp_energy_store_charge') }}%</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Solar</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(s_kwh) }} kWh</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Solar Forecast</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.energy_production_today') | float(0)) }} kWh</strong></td>
+                      <td width="25%">Solar</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(s_kwh) }} kWh</strong></td>
+                      <td width="25%">Solar Forecast</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.energy_production_today') | float(0)) }} kWh</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Today's CoP</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.ecodan_ashp_total_cop_today') | float(0)) }}</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Solar Tmw</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.energy_production_tomorrow') | float(0)) }} kWh</strong></td>
+                      <td width="25%">Today's CoP</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.ecodan_ashp_total_cop_today') | float(0)) }}</strong></td>
+                      <td width="25%">Solar Tmw</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.energy_production_tomorrow') | float(0)) }} kWh</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Current Rate</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.1f' | format(states('sensor.octopus_energy_electricity_19l3396601_2000016825050_current_rate') | float(0) * 100) }}p</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Solar Yday</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(ys_kwh) }} kWh</strong></td>
+                      <td width="25%">Current Rate</td>
+                      <td width="25%"><strong>{{ '%.1f' | format(states('sensor.octopus_energy_electricity_19l3396601_2000016825050_current_rate') | float(0) * 100) }}p</strong></td>
+                      <td width="25%">Solar Yday</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(ys_kwh) }} kWh</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Grid Yday</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_consumption') | float(0)) }} kWh</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Lounge CO₂, RH, PM, T</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.i_9psl_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.i_9psl_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.i_9psl_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.i_9psl_temperature') | float(0)) }}°C</strong></td>
+                      <td width="25%">Grid Yday</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_consumption') | float(0)) }} kWh</strong></td>
+                      <td width="25%">Lounge CO₂, RH, PM, T</td>
+                      <td width="25%"><strong>{{ states('sensor.i_9psl_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.i_9psl_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.i_9psl_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.i_9psl_temperature') | float(0)) }}°C</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">MVHR Supply, Extract</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.0f' | format(states('sensor.loft_mvhr_monitor_supply_temperature') | float(0)) }}°C, {{ '%.0f' | format(states('sensor.loft_mvhr_monitor_extract_temperature') | float(0)) }}°C</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Kitchen CO₂, RH, PM, T</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.awair_element_59410_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.awair_element_59410_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.awair_element_59410_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.awair_element_59410_temperature') | float(0)) }}°C</strong></td>
+                      <td width="25%">MVHR Supply, Extract</td>
+                      <td width="25%"><strong>{{ '%.0f' | format(states('sensor.loft_mvhr_monitor_supply_temperature') | float(0)) }}, {{ '%.0f' | format(states('sensor.loft_mvhr_monitor_extract_temperature') | float(0)) }}°C</strong></td>
+                      <td width="25%">Kitchen CO₂, RH, PM, T</td>
+                      <td width="25%"><strong>{{ states('sensor.awair_element_59410_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.awair_element_59410_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.awair_element_59410_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.awair_element_59410_temperature') | float(0)) }}°C</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">ASHP Heat, DHW</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.greg_cope_daily_heating_energy_consumed') | float(0)) }}, {{ '%.2f' | format(states('sensor.greg_cope_daily_hot_water_energy_consumed') | float(0)) }} kWh</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Bedroom CO₂, RH, PM, T</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.i_9psl_carbon_dioxide_2') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.i_9psl_humidity_2') | float(0)) }}%, {{ '%.1f' | format(states('sensor.i_9psl_pm2_5_2') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.i_9psl_temperature_2') | float(0)) }}°C</strong></td>
+                      <td width="25%">ASHP Heat, DHW</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.greg_cope_daily_heating_energy_consumed') | float(0)) }}, {{ '%.2f' | format(states('sensor.greg_cope_daily_hot_water_energy_consumed') | float(0)) }} kWh</strong></td>
+                      <td width="25%">Bedroom CO₂, RH, PM, T</td>
+                      <td width="25%"><strong>{{ states('sensor.i_9psl_carbon_dioxide_2') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.i_9psl_humidity_2') | float(0)) }}%, {{ '%.1f' | format(states('sensor.i_9psl_pm2_5_2') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.i_9psl_temperature_2') | float(0)) }}°C</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Tank Top, Bottom</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.0f' | format(states('sensor.top_of_tank') | float(0)) }}, {{ '%.0f' | format(states('sensor.bottom_of_tank') | float(0)) }} °C</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Outside CO₂, RH, PM, T</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.o_1pst_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.o_1pst_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.o_1pst_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.o_1pst_temperature') | float(0)) }}°C</strong></td>
+                      <td width="25%">Tank Top, Bottom</td>
+                      <td width="25%"><strong>{{ '%.0f' | format(states('sensor.top_of_tank') | float(0)) }}, {{ '%.0f' | format(states('sensor.bottom_of_tank') | float(0)) }} °C</strong></td>
+                      <td width="25%">Outside CO₂, RH, PM, T</td>
+                      <td width="25%"><strong>{{ states('sensor.o_1pst_carbon_dioxide') | int(0) }}ppm, {{ '%.0f' | format(states('sensor.o_1pst_humidity') | float(0)) }}%, {{ '%.1f' | format(states('sensor.o_1pst_pm2_5') | float(0)) }}µg, {{ '%.0f' | format(states('sensor.o_1pst_temperature') | float(0)) }}°C</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">ASHP Fault, Defrost</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ states('sensor.ecodan_ashp_fault_code') }}, {{ states('sensor.ecodan_ashp_defrost') }}</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Low Batteries</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ low_batt }}</strong></td>
+                      <td width="25%">ASHP Fault, Defrost</td>
+                      <td width="25%"><strong>{{ states('sensor.ecodan_ashp_fault_code') }}, {{ states('sensor.ecodan_ashp_defrost') }}</strong></td>
+                      <td width="25%">Low Batteries</td>
+                      <td width="25%"><strong>{{ low_batt }}</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">COP Yday</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ '%.2f' | format(states('sensor.ecodan_ashp_total_cop_yesterday') | float(0)) }}</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">&lt;spare&gt;</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                      <td width="25%">COP Yday</td>
+                      <td width="25%"><strong>{{ '%.2f' | format(states('sensor.ecodan_ashp_total_cop_yesterday') | float(0)) }}</strong></td>
+                      <td width="25%">&lt;spare&gt;</td>
+                      <td width="25%"><strong>&lt;spare&gt;</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">Total Cost</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>{{ ('£' ~ ('%.2f' | format(y_cost | float(0)))) if y_unit == 'GBP' else (y_cost ~ ' ' ~ y_unit) }}</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">&lt;spare&gt;</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                      <td width="25%">Total Cost</td>
+                      <td width="25%"><strong>{{ ('£' ~ ('%.2f' | format(y_cost | float(0)))) if y_unit == 'GBP' else (y_cost ~ ' ' ~ y_unit) }}</strong></td>
+                      <td width="25%">&lt;spare&gt;</td>
+                      <td width="25%"><strong>&lt;spare&gt;</strong></td>
                     </tr>
                     <tr>
-                      <td width="23%" style="width:23%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">&lt;spare&gt;</td>
-                      <td width="21%" style="width:21%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
-                      <td width="27%" style="width:27%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;">&lt;spare&gt;</td>
-                      <td width="29%" style="width:29%; border:1px solid #000; padding:0px 3px; overflow-wrap:break-word;"><strong>&lt;spare&gt;</strong></td>
+                      <td width="25%">&lt;spare&gt;</td>
+                      <td width="25%"><strong>&lt;spare&gt;</strong></td>
+                      <td width="25%">&lt;spare&gt;</td>
+                      <td width="25%"><strong>&lt;spare&gt;</strong></td>
                     </tr>
                   </table>
