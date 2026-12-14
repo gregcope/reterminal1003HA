@@ -11,19 +11,30 @@ views:
         square: false
         columns: 2
         cards:
-          # Left Column (50%): Clock, Five Key Sensors & Two Synchronised Today Charts
           - type: vertical-stack
             cards:
               - type: markdown
-                content: |
+                content: >
                   {% set rem = now().minute % 5 %}
-                  {% set t = now() + timedelta(minutes=(5 - rem) if rem in [0, 1] else 0) %}
-                  {% set mins = states('input_number.reterminal_update_interval') | int(60) %}
+
+                  {% set t = now() + timedelta(minutes=(5 - rem) if rem in [0,
+                  1] else 0) %}
+
+                  {% set mins =
+                  states('input_number.reterminal_update_interval') | int(60) %}
+
                   {% set tod = states('input_select.e1003_time_of_day') %}
-                  {% set mode = {'morning': 'Morning', 'day': 'Day', 'evenings': 'Evening', 'night': 'Night'}.get(tod, tod | title) %}
+
+                  {% set mode = {'morning': 'Morning', 'day': 'Day', 'evenings':
+                  'Evening', 'night': 'Night'}.get(tod, tod | title) %}
+
                   {% set now_m = t.hour * 60 + t.minute %}
+
                   {% set next_m = (((now_m // mins) + 2) * mins) % 1440 %}
-                  {% if is_state('input_boolean.eink_reterminal_enable_activehours', 'on') %}
+
+                  {% if
+                  is_state('input_boolean.eink_reterminal_enable_activehours',
+                  'on') %}
                     {% set s_parts = states('input_datetime.eink_reterminal_enable_activehours_start').split(':') %}
                     {% set e_parts = states('input_datetime.eink_reterminal_enable_activehours_end').split(':') %}
                     {% set start_m = (s_parts[0] | int(7)) * 60 + (s_parts[1] | int(0)) if s_parts | length >= 2 else 420 %}
@@ -35,9 +46,14 @@ views:
                       {% endif %}
                     {% endif %}
                   {% endif %}
-                  {% set next_str = '%02d:%02d' | format(next_m // 60, next_m % 60) %}
+
+                  {% set next_str = '%02d:%02d' | format(next_m // 60, next_m %
+                  60) %}
+
                   ## {{ t.strftime('%H:%M') }} {{ t.strftime('%A, %d %B %Y') }}
-                  <font size="3">{{ mode }} mode, next update {{ next_str }}</font>
+
+                  <font size="3">{{ mode }} mode, next update {{ next_str
+                  }}</font>
               - type: glance
                 show_state: true
                 columns: 5
@@ -210,8 +226,6 @@ views:
                     group_by:
                       func: avg
                       duration: 15min
-
-          # Right Column (50%): Weather Forecast & Symmetrical Four-Column Data Table
           - type: vertical-stack
             cards:
               - type: weather-forecast
@@ -221,20 +235,51 @@ views:
                 show_forecast: true
                 forecast_type: daily
               - type: markdown
-                content: |
-                  {% set s_val = states('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today') | float(0) %}
-                  {% set s_unit = state_attr('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today', 'unit_of_measurement') or 'Wh' %}
-                  {% set s_kwh = (s_val / 1000.0) if s_unit == 'Wh' else s_val %}
-                  {% set y_cost = states('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_cost') %}
-                  {% set y_unit = state_attr('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_cost', 'unit_of_measurement') or '' %}
-                  {% set ys_val = state_attr('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today', 'last_period') | float(0) | abs %}
-                  {% set ys_unit = state_attr('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today', 'unit_of_measurement') or 'kWh' %}
-                  {% set ys_kwh = (ys_val / 1000.0) if ys_unit == 'Wh' else ys_val %}
+                content: >
+                  {% set s_val =
+                  states('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today')
+                  | float(0) %}
+
+                  {% set s_unit =
+                  state_attr('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today',
+                  'unit_of_measurement') or 'Wh' %}
+
+                  {% set s_kwh = (s_val / 1000.0) if s_unit == 'Wh' else s_val
+                  %}
+
+                  {% set y_cost =
+                  states('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_cost')
+                  %}
+
+                  {% set y_unit =
+                  state_attr('sensor.octopus_energy_electricity_19l3396601_2000016825050_previous_accumulative_cost',
+                  'unit_of_measurement') or '' %}
+
+                  {% set ys_val =
+                  state_attr('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today',
+                  'last_period') | float(0) | abs %}
+
+                  {% set ys_unit =
+                  state_attr('sensor.garage_ac_tied_solar_ac_grid_tied_energy_today',
+                  'unit_of_measurement') or 'kWh' %}
+
+                  {% set ys_kwh = (ys_val / 1000.0) if ys_unit == 'Wh' else
+                  ys_val %}
+
                   {% set ns = namespace(low=[]) %}
-                  {% for s in states.sensor if (s.attributes.device_class | default('') == 'battery' or '_battery' in s.entity_id) and 'dynamic_ess_target_soc' not in s.entity_id and (s.attributes.unit_of_measurement | default('')) == '%' and s.state not in ['unknown', 'unavailable'] and (s.state | float(100)) < 5 %}
+
+                  {% for s in states.sensor if (s.attributes.device_class |
+                  default('') == 'battery' or '_battery' in s.entity_id) and
+                  'dynamic_ess_target_soc' not in s.entity_id and
+                  (s.attributes.unit_of_measurement | default('')) == '%' and
+                  s.state not in ['unknown', 'unavailable'] and (s.state |
+                  float(100)) < 5 %}
                     {% set ns.low = ns.low + [(s.name | replace(' Battery Level', '') | replace(' Battery', '')) ~ ' (' ~ (s.state | int) ~ '%)'] %}
                   {% endfor %}
-                  {% set low_batt = ns.low | join(', ') if ns.low | length > 0 else 'None' %}
+
+                  {% set low_batt = ns.low | join(', ') if ns.low | length > 0
+                  else 'None' %}
+
                   <table width="100%">
                     <colgroup>
                       <col width="25%">
@@ -308,10 +353,5 @@ views:
                       <td width="25%">&lt;spare&gt;</td>
                       <td width="25%"><strong>&lt;spare&gt;</strong></td>
                     </tr>
-                    <tr>
-                      <td width="25%">&lt;spare&gt;</td>
-                      <td width="25%"><strong>&lt;spare&gt;</strong></td>
-                      <td width="25%">&lt;spare&gt;</td>
-                      <td width="25%"><strong>&lt;spare&gt;</strong></td>
-                    </tr>
                   </table>
+
