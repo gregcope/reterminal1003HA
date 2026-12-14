@@ -1,11 +1,11 @@
-alias: 'Alert: reTerminal E1003 - Battery < 6% OR Offline Alert'
+alias: 'Alert: reTerminal E1003 - Battery < 5% OR Offline Alert'
 description: >-
   Persistent mobile and Home Assistant Notification Centre alert when
-  reTerminal E1003 battery drops below 6% OR stays unavailable/unknown for 2 hours
+  reTerminal E1003 battery drops below 5% OR stays unavailable/unknown for 2 hours
 triggers:
   - trigger: numeric_state
     entity_id: sensor.living_room_reterminal_e1003_battery_level
-    below: 6
+    below: 5
   - trigger: state
     entity_id: sensor.living_room_reterminal_e1003_battery_level
     to:
@@ -18,7 +18,7 @@ conditions:
     value_template: >
       {% set state_val = states('sensor.living_room_reterminal_e1003_battery_level') %}
       {% set is_offline = trigger is defined and trigger.to_state is defined and trigger.to_state.state in ['unavailable', 'unknown'] %}
-      {% set is_low = state_val not in ['unknown', 'unavailable'] and (state_val | float(100)) < 6 %}
+      {% set is_low = state_val not in ['unknown', 'unavailable'] and (state_val | float(100)) < 5 %}
       {{ is_offline or is_low }}
 actions:
   - action: persistent_notification.create
@@ -31,7 +31,7 @@ actions:
         {% if trigger is defined and trigger.to_state is defined and trigger.to_state.state in ['unavailable', 'unknown'] %}
           reTerminal battery state has been {{ trigger.to_state.state }} for two hours ({{ now().strftime('%H:%M') }}).
         {% else %}
-          reTerminal battery is at {{ batt_pct }}% (below 6%) ({{ now().strftime('%H:%M') }}).
+          reTerminal battery is at {{ batt_pct }}% (below 5%) ({{ now().strftime('%H:%M') }}).
         {% endif %}
   - action: notify.send_message
     data:
@@ -42,7 +42,7 @@ actions:
         {% if trigger is defined and trigger.to_state is defined and trigger.to_state.state in ['unavailable', 'unknown'] %}
           reTerminal battery state has been {{ trigger.to_state.state }} for two hours.
         {% else %}
-          reTerminal battery is at {{ batt_pct }}% (below 6%).
+          reTerminal battery is at {{ batt_pct }}% (below 5%).
         {% endif %}
     target:
       entity_id: notify.gregs_phone
